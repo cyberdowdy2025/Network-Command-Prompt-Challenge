@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Command Prompt Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: #0078d4;
+            color: white;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .header h1 {
+            margin-bottom: 5px;
+        }
+
+        .difficulty-selector {
+            background-color: #2d2d2d;
+            padding: 30px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .difficulty-selector h2 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 20px 40px;
+            font-size: 18px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border: 3px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .difficulty-btn.easy {
+            background-color: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+
+        .difficulty-btn.easy:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        .difficulty-btn.medium {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: #000;
+        }
+
+        .difficulty-btn.medium:hover {
+            background-color: #e0a800;
+            transform: scale(1.05);
+        }
+
+        .difficulty-btn.hard {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+
+        .difficulty-btn.hard:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+        }
+
+        .game-container {
+            display: none;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .terminal-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background-color: #2d2d2d;
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 4px solid #0078d4;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #00ff00;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .terminal {
+            background-color: #000;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 20px;
+            min-height: 500px;
+            max-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-output {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+        }
+
+        .prompt {
+            color: #00ff00;
+            margin-right: 5px;
+        }
+
+        #commandInput {
+            background-color: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            flex: 1;
+            outline: none;
+        }
+
+        .scenario-panel {
+            background-color: #2d2d2d;
+            border: 2px solid #0078d4;
+            border-radius: 5px;
+            padding: 20px;
+            max-height: 590px;
+            overflow-y: auto;
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .scenario-number {
+            color: #0078d4;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .difficulty-badge.easy {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .difficulty-badge.medium {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .difficulty-badge.hard {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .scenario-content {
+            background-color: #1a1a1a;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            color: #00ff00;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .scenario-text {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .task-box {
+            background-color: #3d3d3d;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffff00;
+            margin-bottom: 20px;
+        }
+
+        .task-label {
+            color: #ffff00;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .task-text {
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .hint-box {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+            margin-bottom: 20px;
+        }
+
+        .hint-label {
+            color: #ffc107;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .hint-text {
+            color: #cccccc;
+            font-size: 13px;
+        }
+
+        .feedback-box {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .feedback-box.correct {
+            background-color: #28a74533;
+            border: 2px solid #28a745;
+        }
+
+        .feedback-box.incorrect {
+            background-color: #dc354533;
+            border: 2px solid #dc3545;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .feedback-title.correct {
+            color: #28a745;
+        }
+
+        .feedback-title.incorrect {
+            color: #dc3545;
+        }
+
+        .feedback-text {
+            color: #ffffff;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .next-btn {
+            padding: 12px 30px;
+            background-color: #0078d4;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background-color: #005a9e;
+        }
+
+        .success {
+            color: #00ff00;
+        }
+
+        .error {
+            color: #ff0000;
+        }
+
+        .info {
+            color: #00bfff;
+        }
+
+        .warning {
+            color: #ffaa00;
+        }
+
+        .results-screen {
+            display: none;
+            background-color: #2d2d2d;
+            padding: 40px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .results-title {
+            color: #00ff00;
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .result-stat {
+            background-color: #1a1a1a;
+            padding: 25px;
+            border-radius: 5px;
+        }
+
+        .result-stat-label {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .result-stat-value {
+            color: #00ff00;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .performance-message {
+            color: #00ff00;
+            font-size: 20px;
+            margin: 30px 0;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            padding: 15px 50px;
+            background-color: #28a745;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⌨️ Network Command Prompt Challenge</h1>
+            <p>Type the correct networking commands to solve real-world scenarios</p>
+        </div>
+
+        <div class="difficulty-selector" id="difficultySelector">
+            <h2>Select Your Difficulty Level</h2>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn easy" onclick="startGame('easy')">
+                    🟢 EASY<br>
+                    <small>Basic commands with hints</small>
+                </button>
+                <button class="difficulty-btn medium" onclick="startGame('medium')">
+                    🟡 MEDIUM<br>
+                    <small>Moderate troubleshooting</small>
+                </button>
+                <button class="difficulty-btn hard" onclick="startGame('hard')">
+                    🔴 HARD<br>
+                    <small>Advanced diagnostics</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="game-container" id="gameContainer">
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <div class="stat-label">SCENARIO</div>
+                    <div class="stat-value" id="currentScenario">1/15</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">CORRECT</div>
+                    <div class="stat-value" id="correctCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">ATTEMPTS</div>
+                    <div class="stat-value" id="attemptCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">ACCURACY</div>
+                    <div class="stat-value" id="accuracy">0%</div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="terminal-section">
+                    <div class="terminal">
+                        <div class="terminal-output" id="output">
+                            <div class="info">Microsoft Windows Command Prompt - Network Challenge</div>
+                            <div class="info">Type the correct command to solve the scenario.</div>
+                            <div class="info">Type 'help' to see available commands.</div>
+                            <div style="margin-top: 10px;"></div>
+                        </div>
+                        <div class="terminal-input-line">
+                            <span class="prompt" id="promptText">C:\Users\Student></span>
+                            <input type="text" id="commandInput" autofocus autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scenario-panel">
+                    <div class="scenario-header">
+                        <div class="scenario-number" id="scenarioNumber">Scenario #1</div>
+                        <div class="difficulty-badge" id="difficultyBadge">EASY</div>
+                    </div>
+
+                    <div class="scenario-content">
+                        <div class="scenario-title" id="scenarioTitle"></div>
+                        <div class="scenario-text" id="scenarioText"></div>
+                    </div>
+
+                    <div class="task-box">
+                        <div class="task-label">📋 YOUR TASK:</div>
+                        <div class="task-text" id="taskText"></div>
+                    </div>
+
+                    <div class="hint-box" id="hintBox" style="display: none;">
+                        <div class="hint-label">💡 HINT:</div>
+                        <div class="hint-text" id="hintText"></div>
+                    </div>
+
+                    <div class="feedback-box" id="feedbackBox">
+                        <div class="feedback-title" id="feedbackTitle"></div>
+                        <div class="feedback-text" id="feedbackText"></div>
+                    </div>
+
+                    <button class="next-btn" id="nextBtn" onclick="nextScenario()">Next Scenario →</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-screen" id="resultsScreen">
+            <div class="results-title">🎉 Challenge Complete!</div>
+            <div class="results-stats">
+                <div class="result-stat">
+                    <div class="result-stat-label">SCENARIOS SOLVED</div>
+                    <div class="result-stat-value" id="finalScore">0/15</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-label">TOTAL ATTEMPTS</div>
+                    <div class="result-stat-value" id="finalAttempts">0</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-label">ACCURACY</div>
+                    <div class="result-stat-value" id="finalAccuracy">0%</div>
+                </div>
+            </div>
+            <div class="performance-message" id="performanceMessage"></div>
+            <button class="restart-btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const scenarioPool = {
+            easy: [
+                {
+                    title: "Quick IP Check",
+                    text: "You just connected to a new Wi-Fi network at a coffee shop. You want to quickly verify that your computer received an IP address from the router.",
+                    task: "Type the command to view your basic IP configuration.",
+                    correctCommands: ["ipconfig"],
+                    explanation: "The 'ipconfig' command displays your basic network configuration including IP address, subnet mask, and default gateway. This is the first command to use when checking network connectivity.",
+                    hint: "This command shows your IP configuration."
+                },
+                {
+                    title: "Computer Name Lookup",
+                    text: "Your colleague needs to know your computer's network name to send you files over the local network.",
+                    task: "Type the command to display your computer's hostname.",
+                    correctCommands: ["hostname"],
+                    explanation: "The 'hostname' command displays your computer's network name. This is the simplest way to identify your machine on the network.",
+                    hint: "This command displays your computer's name."
+                },
+                {
+                    title: "Internet Connectivity Test",
+                    text: "Your internet seems to be down. You want to test if you can reach Google's servers to verify connectivity.",
+                    task: "Type the command to ping google.com.",
+                    correctCommands: ["ping google.com", "ping www.google.com"],
+                    explanation: "The 'ping' command sends test packets to verify connectivity and measure response time. It's the primary tool for testing if a host is reachable.",
+                    hint: "Use the command that tests connectivity to a host."
+                },
+                {
+                    title: "MAC Address Discovery",
+                    text: "Your IT department needs your computer's MAC address (Physical Address) for network registration purposes.",
+                    task: "Type the command to view detailed network information including MAC address.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays comprehensive network information including your MAC address (shown as Physical Address), DNS servers, and DHCP settings.",
+                    hint: "Use ipconfig with a parameter to see all details."
+                },
+                {
+                    title: "Gateway Verification",
+                    text: "You need to access your router's configuration page. First, you need to find out what your router's IP address (default gateway) is.",
+                    task: "Type the command to view your default gateway address.",
+                    correctCommands: ["ipconfig"],
+                    explanation: "The 'ipconfig' command shows your default gateway, which is typically your router's IP address. You can then access this IP in a web browser.",
+                    hint: "The basic IP configuration command shows your gateway."
+                },
+                {
+                    title: "DNS Resolution Test",
+                    text: "You want to find out what IP address the domain 'microsoft.com' resolves to.",
+                    task: "Type the command to perform a DNS lookup for microsoft.com.",
+                    correctCommands: ["nslookup microsoft.com", "nslookup www.microsoft.com"],
+                    explanation: "The 'nslookup' command queries DNS servers to resolve domain names to IP addresses. It's essential for DNS troubleshooting.",
+                    hint: "This command looks up domain names in DNS."
+                },
+                {
+                    title: "Local Network Devices",
+                    text: "You want to see which devices on your local network your computer has recently communicated with.",
+                    task: "Type the command to display the ARP cache.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command displays the ARP cache, showing IP-to-MAC address mappings for devices on your local network.",
+                    hint: "Use the ARP command with the -a parameter."
+                },
+                {
+                    title: "Active Connections Check",
+                    text: "You suspect a program might be connecting to the internet without your knowledge. You want to see all active network connections.",
+                    task: "Type the command to display active network connections.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command displays all active TCP connections and listening ports, helping you monitor network activity.",
+                    hint: "This command shows network statistics and connections."
+                },
+                {
+                    title: "Router Connectivity",
+                    text: "Your internet isn't working. You want to test if you can at least reach your router at 192.168.1.1.",
+                    task: "Type the command to ping your router at 192.168.1.1.",
+                    correctCommands: ["ping 192.168.1.1"],
+                    explanation: "Pinging your default gateway (router) verifies local network connectivity. If this fails, there may be a physical connection issue.",
+                    hint: "Use ping with your router's IP address."
+                },
+                {
+                    title: "Network Shell Access",
+                    text: "You need to access advanced network configuration tools to view wireless network profiles.",
+                    task: "Type the command to open the network shell.",
+                    correctCommands: ["netsh"],
+                    explanation: "The 'netsh' (network shell) command provides access to advanced network configuration including firewall, interface, and WLAN settings.",
+                    hint: "This is the network shell command."
+                },
+                {
+                    title: "DNS Server Check",
+                    text: "You're having trouble accessing websites. You want to verify which DNS servers your computer is configured to use.",
+                    task: "Type the command to view your DNS server configuration.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command shows your configured DNS servers, which is essential for troubleshooting name resolution issues.",
+                    hint: "Use the detailed ipconfig command."
+                },
+                {
+                    title: "Website Reachability",
+                    text: "A specific website (example.com) isn't loading. You want to test if the server is responding to requests.",
+                    task: "Type the command to ping example.com.",
+                    correctCommands: ["ping example.com", "ping www.example.com"],
+                    explanation: "The 'ping' command tests if a server is reachable and responding. If ping fails, the server might be down or blocking ICMP.",
+                    hint: "Test connectivity to the website using ping."
+                },
+                {
+                    title: "DHCP Status Check",
+                    text: "You want to verify if your computer is using DHCP to automatically obtain an IP address or if it's configured with a static IP.",
+                    task: "Type the command to view DHCP configuration details.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command shows whether DHCP is enabled and displays DHCP server information and lease times.",
+                    hint: "The detailed network configuration shows DHCP status."
+                },
+                {
+                    title: "Local Device Discovery",
+                    text: "You want to see the MAC address of your router (192.168.1.1) that your computer has cached.",
+                    task: "Type the command to view the ARP table.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command displays cached IP-to-MAC address mappings, including your router's MAC address.",
+                    hint: "Check the ARP cache for MAC addresses."
+                },
+                {
+                    title: "Connection Verification",
+                    text: "You want to verify your computer can reach a public DNS server at 8.8.8.8 (Google DNS).",
+                    task: "Type the command to ping 8.8.8.8.",
+                    correctCommands: ["ping 8.8.8.8"],
+                    explanation: "Pinging a public DNS server like 8.8.8.8 tests internet connectivity. If this works but domain names don't resolve, you have a DNS issue.",
+                    hint: "Use ping with the IP address 8.8.8.8."
+                }
+            ],
+            medium: [
+                {
+                    title: "Network Path Analysis",
+                    text: "Your connection to a remote server seems slow. You want to identify where the delay is occurring in the network path.",
+                    task: "Type the command to trace the route to google.com.",
+                    correctCommands: ["tracert google.com", "tracert www.google.com"],
+                    explanation: "The 'tracert' command traces the route packets take to reach a destination, showing each hop and response time. This helps identify where delays occur.",
+                    hint: "This command traces the route to a destination."
+                },
+                {
+                    title: "DNS Troubleshooting",
+                    text: "You can access websites by IP address but not by domain name. You suspect a DNS issue and need to verify DNS resolution.",
+                    task: "Type the command to query DNS for facebook.com.",
+                    correctCommands: ["nslookup facebook.com", "nslookup www.facebook.com"],
+                    explanation: "The 'nslookup' command tests DNS resolution. If it fails to resolve the domain, you've confirmed a DNS issue.",
+                    hint: "Use the DNS lookup command."
+                },
+                {
+                    title: "IP Conflict Detection",
+                    text: "You're getting intermittent connectivity. You suspect an IP address conflict and want to check the ARP cache for duplicate entries.",
+                    task: "Type the command to display the ARP cache.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command shows IP-to-MAC mappings. Multiple devices claiming the same IP will show conflicting entries.",
+                    hint: "Check the ARP table for IP-to-MAC mappings."
+                },
+                {
+                    title: "DHCP Lease Information",
+                    text: "Your network administrator changed the DHCP server settings. You need to check when your current IP lease was obtained and when it expires.",
+                    task: "Type the command to view DHCP lease information.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays DHCP lease obtained and expires times, helping you determine if you need to renew your lease.",
+                    hint: "Use the detailed ipconfig to see lease times."
+                },
+                {
+                    title: "Port Activity Monitoring",
+                    text: "You want to see which ports your computer is listening on and which programs have established connections.",
+                    task: "Type the command to display active connections and listening ports.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command shows active connections, listening ports, and can help identify which programs are using the network.",
+                    hint: "This command shows network statistics and connections."
+                },
+                {
+                    title: "Gateway Connectivity Issue",
+                    text: "You can't reach the internet but your IP configuration looks correct. You need to test if you can reach your default gateway.",
+                    task: "Type the command to ping your gateway (assume it's 192.168.0.1).",
+                    correctCommands: ["ping 192.168.0.1"],
+                    explanation: "Pinging your gateway tests local network connectivity. If this fails but your IP is correct, there's a physical or switch-level issue.",
+                    hint: "Ping the gateway IP address."
+                },
+                {
+                    title: "Route Tracing to Server",
+                    text: "A company server at server.company.com is unreachable. You need to see where the connection is failing in the network path.",
+                    task: "Type the command to trace the route to server.company.com.",
+                    correctCommands: ["tracert server.company.com"],
+                    explanation: "The 'tracert' command shows each hop to the destination. You can identify exactly where the connection fails or where delays occur.",
+                    hint: "Trace the route to identify the problem hop."
+                },
+                {
+                    title: "DNS Server Verification",
+                    text: "After changing your DNS settings to use Google's DNS (8.8.8.8), you want to verify the change took effect.",
+                    task: "Type the command to view your current DNS server configuration.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays your currently configured DNS servers, allowing you to verify configuration changes.",
+                    hint: "Check detailed network configuration for DNS servers."
+                },
+                {
+                    title: "Subnet Communication Test",
+                    text: "You're on subnet 192.168.1.0/24 and need to test connectivity to a device on a different subnet at 192.168.2.50.",
+                    task: "Type the command to ping the device at 192.168.2.50.",
+                    correctCommands: ["ping 192.168.2.50"],
+                    explanation: "Pinging across subnets tests your routing configuration. If this fails but local pings work, your gateway or routing is misconfigured.",
+                    hint: "Use ping to test cross-subnet connectivity."
+                },
+                {
+                    title: "Network Adapter Details",
+                    text: "You have multiple network adapters and need to see detailed information about all of them including which ones are active.",
+                    task: "Type the command to view all network adapter details.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays information for all network adapters, showing which are connected and their configurations.",
+                    hint: "Use the comprehensive ipconfig command."
+                },
+                {
+                    title: "Latency Investigation",
+                    text: "Users report slow access to a web server at web.example.com. You need to identify if there's high latency in the route.",
+                    task: "Type the command to trace the route to web.example.com.",
+                    correctCommands: ["tracert web.example.com"],
+                    explanation: "The 'tracert' command shows response times for each hop, helping you identify where latency is introduced in the path.",
+                    hint: "Trace the route to see latency at each hop."
+                },
+                {
+                    title: "DNS Resolution Failure",
+                    text: "A specific domain (internal.company.local) isn't resolving. You need to test if your DNS server can resolve it.",
+                    task: "Type the command to query DNS for internal.company.local.",
+                    correctCommands: ["nslookup internal.company.local"],
+                    explanation: "The 'nslookup' command tests if your DNS server can resolve the domain. If it fails, the DNS server doesn't have a record for it.",
+                    hint: "Use nslookup to test DNS resolution."
+                },
+                {
+                    title: "Connection State Analysis",
+                    text: "You need to identify all established connections to determine if any unauthorized connections exist.",
+                    task: "Type the command to view all active network connections.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command displays connection states (ESTABLISHED, LISTENING, etc.), helping identify active and suspicious connections.",
+                    hint: "Check network statistics for connection states."
+                },
+                {
+                    title: "Physical Address Lookup",
+                    text: "You need to find the MAC address of a device at IP 192.168.1.100 that your computer recently communicated with.",
+                    task: "Type the command to view the ARP cache.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command shows the MAC address associated with each IP in the cache, including 192.168.1.100 if you've communicated with it.",
+                    hint: "Check the ARP table for MAC addresses."
+                },
+                {
+                    title: "Internet Gateway Test",
+                    text: "Your local network works but internet doesn't. You want to test if you can reach your ISP's first router.",
+                    task: "Type the command to trace the route to 8.8.8.8.",
+                    correctCommands: ["tracert 8.8.8.8"],
+                    explanation: "Tracing to a public IP like 8.8.8.8 shows if packets leave your network. If the first hop after your gateway fails, the ISP connection is down.",
+                    hint: "Trace the route to see where it fails."
+                }
+            ],
+            hard: [
+                {
+                    title: "Port-Specific Connectivity",
+                    text: "An application can't connect to a database server. The server responds to pings, but the application fails. You need to check if there are any established connections to the server.",
+                    task: "Type the command to view all active connections and listening ports.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command shows active connections and listening ports. While ping tests basic connectivity, netstat reveals if specific ports are accessible and if connections are established.",
+                    hint: "Check active connections and ports, not just basic connectivity."
+                },
+                {
+                    title: "Packet Loss Diagnosis",
+                    text: "You're experiencing 25% packet loss to a remote server. You need to identify which router in the path is dropping packets.",
+                    task: "Type the command to trace the route to the server at remote.server.com.",
+                    correctCommands: ["tracert remote.server.com"],
+                    explanation: "The 'tracert' command shows response times for each hop. Timeouts or high latency at specific hops indicate where packet loss occurs.",
+                    hint: "Trace the route to identify the problematic hop."
+                },
+                {
+                    title: "DNS Cache Poisoning Check",
+                    text: "You suspect DNS cache poisoning. A domain is resolving to an incorrect IP address. You need to verify what IP your DNS server is returning.",
+                    task: "Type the command to query DNS for suspicious-site.com.",
+                    correctCommands: ["nslookup suspicious-site.com"],
+                    explanation: "The 'nslookup' command queries your DNS server and shows exactly what IP it returns, helping you verify if the DNS response is correct or poisoned.",
+                    hint: "Query DNS directly to see what IP it returns."
+                },
+                {
+                    title: "ARP Spoofing Detection",
+                    text: "You suspect ARP spoofing on your network. The gateway's MAC address may have been changed by an attacker. You need to check the current MAC address mapping.",
+                    task: "Type the command to display the ARP cache.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command shows current IP-to-MAC mappings. By comparing the gateway's MAC with the known legitimate one, you can detect ARP spoofing.",
+                    hint: "Check the ARP cache for MAC address mappings."
+                },
+                {
+                    title: "DHCP Failure Analysis",
+                    text: "Clients aren't receiving IP addresses from the DHCP server. You need to verify if a computer is configured for DHCP and check its lease status.",
+                    task: "Type the command to view DHCP configuration and lease information.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command shows DHCP status, server address, and lease times. An APIPA address (169.254.x.x) indicates DHCP failure.",
+                    hint: "Check detailed configuration for DHCP status and lease information."
+                },
+                {
+                    title: "Name Resolution Failure",
+                    text: "A user can access a server by IP (10.50.0.100) but not by name (fileserver). You need to determine if this is a DNS or NetBIOS name resolution issue.",
+                    task: "Type the command to test DNS resolution for fileserver.",
+                    correctCommands: ["nslookup fileserver"],
+                    explanation: "The 'nslookup' command tests DNS resolution. If it fails to resolve 'fileserver', you've confirmed it's a name resolution issue, not connectivity.",
+                    hint: "Test if the name resolves to an IP address."
+                },
+                {
+                    title: "Security Incident Investigation",
+                    text: "You're investigating a potential security breach. You need to identify all established connections, including local and remote IP addresses and ports.",
+                    task: "Type the command to display all active network connections.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command displays all active connections with local/remote addresses and ports, essential for identifying unauthorized or suspicious connections.",
+                    hint: "View all active connections for security analysis."
+                },
+                {
+                    title: "Inter-VLAN Routing Issue",
+                    text: "You can communicate within your VLAN (192.168.10.0/24) but not with other VLANs. You need to verify your default gateway configuration.",
+                    task: "Type the command to view your default gateway.",
+                    correctCommands: ["ipconfig", "ipconfig /all"],
+                    explanation: "The 'ipconfig' command shows your default gateway. If it's incorrect or missing, you can't route to other VLANs. This is critical for inter-VLAN communication.",
+                    hint: "Check your gateway configuration for routing between VLANs."
+                },
+                {
+                    title: "Asymmetric Routing Analysis",
+                    text: "Packets reach a destination but responses take a different, slower path back. You need to analyze the outbound path to server.remote.net.",
+                    task: "Type the command to trace the route to server.remote.net.",
+                    correctCommands: ["tracert server.remote.net"],
+                    explanation: "The 'tracert' command shows the outbound path. For complete asymmetric routing diagnosis, you'd need traceroute from both ends, but this shows your outbound path.",
+                    hint: "Trace the route to analyze the network path."
+                },
+                {
+                    title: "Static IP Misconfiguration",
+                    text: "After configuring a static IP, internet access fails. You need to verify all TCP/IP settings including IP, subnet, gateway, and DNS are correct.",
+                    task: "Type the command to view complete TCP/IP configuration.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays all TCP/IP parameters. When troubleshooting static IP issues, you must verify every setting is correct.",
+                    hint: "View all TCP/IP configuration details."
+                },
+                {
+                    title: "Duplicate IP Detection",
+                    text: "You're getting 'IP address conflict' errors. You need to identify which MAC address is using your IP address on the network.",
+                    task: "Type the command to view the ARP cache.",
+                    correctCommands: ["arp -a", "arp /a"],
+                    explanation: "The 'arp -a' command shows which MAC address is associated with your IP. If another device has your IP, you'll see its MAC address in the ARP cache.",
+                    hint: "Check ARP to see which MAC has your IP address."
+                },
+                {
+                    title: "DNS Server Failure",
+                    text: "All DNS queries are failing. You need to verify which DNS servers are configured and test if they're responding.",
+                    task: "Type the command to view your DNS server configuration.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command shows configured DNS servers. You can then use nslookup to test if they're responding, but first you need to know which servers are configured.",
+                    hint: "Check your DNS server configuration first."
+                },
+                {
+                    title: "Network Bottleneck Identification",
+                    text: "Multiple users report slow access to a cloud service at cloud.service.com. You need to identify where the latency is introduced.",
+                    task: "Type the command to trace the route to cloud.service.com.",
+                    correctCommands: ["tracert cloud.service.com"],
+                    explanation: "The 'tracert' command shows response times at each hop. High latency at a specific hop indicates a bottleneck or congestion point.",
+                    hint: "Trace the route to identify latency points."
+                },
+                {
+                    title: "Unauthorized Connection Detection",
+                    text: "You suspect malware is communicating with external servers. You need to see all active outbound connections and their destination IPs.",
+                    task: "Type the command to display all active connections.",
+                    correctCommands: ["netstat"],
+                    explanation: "The 'netstat' command shows all active connections including foreign addresses. Suspicious IPs or unusual ports can indicate malware activity.",
+                    hint: "View active connections to identify suspicious activity."
+                },
+                {
+                    title: "Multi-Homed Host Issue",
+                    text: "A server has multiple network interfaces. You need to see the configuration of all interfaces to identify which one is misconfigured.",
+                    task: "Type the command to view all network adapter configurations.",
+                    correctCommands: ["ipconfig /all"],
+                    explanation: "The 'ipconfig /all' command displays configuration for all network adapters, helping you identify misconfigured interfaces on multi-homed hosts.",
+                    hint: "View detailed configuration for all adapters."
+                }
+            ]
+        };
+
+        let currentDifficulty = '';
+        let currentScenarioIndex = 0;
+        let shuffledScenarios = [];
+        let correctAnswers = 0;
+        let totalAttempts = 0;
+        let scenarioAttempts = 0;
+        let scenarioSolved = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function startGame(difficulty) {
+            currentDifficulty = difficulty;
+            document.getElementById('difficultySelector').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+
+            // Get 15 random scenarios from the selected difficulty
+            const allScenarios = scenarioPool[difficulty];
+            shuffledScenarios = shuffleArray(allScenarios).slice(0, 15);
+
+            loadScenario();
+        }
+
+        function loadScenario() {
+            scenarioAttempts = 0;
+            scenarioSolved = false;
+
+            const scenario = shuffledScenarios[currentScenarioIndex];
+
+            document.getElementById('scenarioNumber').textContent = `Scenario #${currentScenarioIndex + 1}`;
+            document.getElementById('currentScenario').textContent = `${currentScenarioIndex + 1}/15`;
+            document.getElementById('scenarioTitle').textContent = scenario.title;
+            document.getElementById('scenarioText').textContent = scenario.text;
+            document.getElementById('taskText').textContent = scenario.task;
+
+            const badge = document.getElementById('difficultyBadge');
+            badge.textContent = currentDifficulty.toUpperCase();
+            badge.className = 'difficulty-badge ' + currentDifficulty;
+
+            // Show hint for easy mode
+            const hintBox = document.getElementById('hintBox');
+            if (currentDifficulty === 'easy' && scenario.hint) {
+                hintBox.style.display = 'block';
+                document.getElementById('hintText').textContent = scenario.hint;
+            } else {
+                hintBox.style.display = 'none';
+            }
+
+            document.getElementById('feedbackBox').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+
+            addOutput(`--- Scenario ${currentScenarioIndex + 1}: ${scenario.title} ---`, 'info');
+            addOutput('');
+        }
+
+        function addOutput(text, className = '') {
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.textContent = text;
+            if (className) line.className = className;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function checkCommand(cmd) {
+            if (scenarioSolved) {
+                addOutput('You have already solved this scenario. Click "Next Scenario" to continue.', 'warning');
+                return;
+            }
+
+            const scenario = shuffledScenarios[currentScenarioIndex];
+            const normalizedCmd = cmd.trim().toLowerCase();
+
+            totalAttempts++;
+            scenarioAttempts++;
+
+            let isCorrect = false;
+            for (let correctCmd of scenario.correctCommands) {
+                if (normalizedCmd === correctCmd.toLowerCase()) {
+                    isCorrect = true;
+                    break;
+                }
+            }
+
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            if (isCorrect) {
+                correctAnswers++;
+                scenarioSolved = true;
+
+                feedbackBox.className = 'feedback-box correct';
+                feedbackBox.style.display = 'block';
+                feedbackTitle.className = 'feedback-title correct';
+                feedbackTitle.textContent = '✓ CORRECT!';
+                feedbackText.textContent = scenario.explanation;
+
+                addOutput('✓ Correct! Well done!', 'success');
+                addOutput('');
+
+                document.getElementById('nextBtn').style.display = 'block';
+            } else {
+                feedbackBox.className = 'feedback-box incorrect';
+                feedbackBox.style.display = 'block';
+                feedbackTitle.className = 'feedback-title incorrect';
+                feedbackTitle.textContent = '✗ INCORRECT';
+
+                if (scenarioAttempts >= 3) {
+                    feedbackText.textContent = `Try again! Expected: ${scenario.correctCommands[0]}. ${scenario.explanation}`;
+                } else {
+                    feedbackText.textContent = 'That\'s not the correct command. Try again!';
+                }
+
+                addOutput('✗ Incorrect command. Try again.', 'error');
+                addOutput('');
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('attemptCount').textContent = totalAttempts;
+            const accuracy = totalAttempts > 0 ? Math.round((correctAnswers / totalAttempts) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        function nextScenario() {
+            currentScenarioIndex++;
+
+            if (currentScenarioIndex >= 15) {
+                showResults();
+            } else {
+                loadScenario();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('resultsScreen').style.display = 'block';
+
+            const accuracy = totalAttempts > 0 ? Math.round((correctAnswers / totalAttempts) * 100) : 0;
+
+            document.getElementById('finalScore').textContent = `${correctAnswers}/15`;
+            document.getElementById('finalAttempts').textContent = totalAttempts;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+
+            let message = '';
+            if (correctAnswers === 15 && totalAttempts === 15) {
+                message = '🏆 PERFECT SCORE! You\'re a networking command master! Every command was correct on the first try!';
+            } else if (correctAnswers === 15) {
+                message = '🌟 EXCELLENT! You solved all scenarios! You have strong networking knowledge!';
+            } else if (correctAnswers >= 12) {
+                message = '👍 GREAT JOB! You solved most scenarios correctly. Keep practicing to master all commands!';
+            } else if (correctAnswers >= 9) {
+                message = '📚 GOOD EFFORT! You\'re on the right track. Review the commands and try again to improve!';
+            } else {
+                message = '💪 KEEP LEARNING! Networking commands take practice. Review the explanations and try again!';
+            }
+
+            document.getElementById('performanceMessage').textContent = message;
+        }
+
+        function handleHelp() {
+            addOutput('Available Networking Commands:', 'info');
+            addOutput('');
+            addOutput('IPCONFIG           - Displays basic IP configuration');
+            addOutput('IPCONFIG /ALL      - Shows detailed network adapter information');
+            addOutput('HOSTNAME           - Displays the computer\'s network name');
+            addOutput('ARP -A             - Displays the ARP cache (IP to MAC mappings)');
+            addOutput('PING [host]        - Tests connectivity to a host');
+            addOutput('TRACERT [host]     - Traces the route packets take to destination');
+            addOutput('NETSTAT            - Shows active network connections and ports');
+            addOutput('NSLOOKUP [domain]  - Queries DNS servers for domain information');
+            addOutput('NETSH              - Opens network shell for advanced configuration');
+            addOutput('HELP               - Shows this help message');
+            addOutput('');
+        }
+
+        const commandInput = document.getElementById('commandInput');
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = commandInput.value.trim();
+                commandInput.value = '';
+
+                if (cmd === '') return;
+
+                addOutput('C:\\Users\\Student>' + cmd);
+
+                if (cmd.toLowerCase() === 'help') {
+                    handleHelp();
+                } else {
+                    checkCommand(cmd);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
